@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+        <div>
+            <h2 class="text-3xl font-extrabold text-gray-900">Find Your Dream Job</h2>
+            <p class="mt-1 text-sm text-gray-500">Welcome back, {{ current_user.candidate_profile.name }}</p>
+        </div>
+        <div class="mt-4 md:mt-0">
+            <a href="#my-applications" class="text-primary hover:text-yellow-600 font-medium">
+                View My Applications <i class="fas fa-arrow-down ml-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Section -->
+    <div class="bg-white shadow rounded-lg p-6 mb-8">
+        <form method="GET" action="{{ url_for('candidate_dashboard') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="col-span-1 md:col-span-2">
+                <label for="search" class="sr-only">Search Job Title</label>
+                <div class="relative rounded-md shadow-sm">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-search text-gray-400"></i>
+                    </div>
+                    <input type="text" name="search" id="search"
+                        class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-gray-300 rounded-md py-2"
+                        placeholder="Search by Job Title" value="{{ request.args.get('search', '') }}">
+                </div>
+            </div>
+            <div>
+                <label for="location" class="sr-only">Location</label>
+                <div class="relative rounded-md shadow-sm">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-map-marker-alt text-gray-400"></i>
+                    </div>
+                    <input type="text" name="location" id="location"
+                        class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-gray-300 rounded-md py-2"
+                        placeholder="Location" value="{{ request.args.get('location', '') }}">
+                </div>
+            </div>
+            <div>
+                <label for="type" class="sr-only">Job Type</label>
+                <select name="type" id="type"
+                    class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md py-2">
+                    <option value="">All Job Types</option>
+                    <option value="Full-time" {% if request.args.get('type')=='Full-time' %}selected{% endif %}>
+                        Full-time</option>
+                    <option value="Part-time" {% if request.args.get('type')=='Part-time' %}selected{% endif %}>
+                        Part-time</option>
+                    <option value="Contract" {% if request.args.get('type')=='Contract' %}selected{% endif %}>Contract
+                    </option>
+                    <option value="Internship" {% if request.args.get('type')=='Internship' %}selected{% endif %}>
+                        Internship</option>
+                </select>
+            </div>
+            <div class="col-span-1 md:col-span-4 flex justify-end">
+                <button type="submit"
+                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                    Apply Filters
+                </button>
+                <a href="{{ url_for('candidate_dashboard') }}"
+                    class="ml-3 inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Job Listings -->
+    <h3 class="text-xl font-bold text-gray-900 mb-4">Latest Opportunities</h3>
+    {% if jobs %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        {% for job in jobs %}
+        <div
+            class="bg-white overflow-hidden shadow-lg rounded-lg hover:shadow-xl transition-shadow duration-300 flex flex-col h-full border-t-4 border-primary relative">
+            <div class="px-6 py-5 flex-grow">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">{{ job.job_title }}</h3>
+                        <p class="text-sm font-medium text-gray-600">{{ job.recruiter.company_name }}</p>
+                    </div>
+                    <span
+                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        {{ job.job_type }}
+                    </span>
+                </div>
+
+                <div class="mt-4 flex items-center text-sm text-gray-500">
+                    <i class="fas fa-map-marker-alt mr-2"></i> {{ job.location }}
+                </div>
+
+                <p class="mt-4 text-sm text-gray-600 line-clamp-3">
+                    {{ job.short_description }}
+                </p>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-4 flex justify-between items-center mt-auto">
+                <span class="text-xs text-gray-500">Posted {{ job.created_at.strftime('%Y-%m-%d') }}</span>
+                {% if job.id in applied_job_ids %}
+                <span
+                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-green-700 bg-green-100 cursor-default">
+                    <i class="fas fa-check-circle mr-2"></i> Applied
+                </span>
+                {% else %}
+                <a href="{{ url_for('apply_for_job', job_id=job.id) }}"
+                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-yellow-600 focus:outline-none transition-colors duration-200">
+                    Apply Now
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 bg-white rounded-lg shadow">
+        <i class="fas fa-briefcase text-gray-400 text-5xl mb-4"></i>
+        <h3 class="text-lg font-medium text-gray-900">No jobs found</h3>
+        <p class="mt-1 text-sm text-gray-500">Try adjusting your search criteria or come back later.</p>
+    </div>
+    {% endif %}
+
+    <!-- My Applications Section -->
+    <div id="my-applications" class="mt-16">
+        <h3 class="text-2xl font-bold text-gray-900 mb-6">My Applications</h3>
+        {% if my_applications %}
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+            <ul class="divide-y divide-gray-200">
+                {% for app in my_applications %}
+                <li>
+                    <div class="px-4 py-4 sm:px-6 hover:bg-gray-50 transition-colors duration-150">
+                        <div class="flex items-center justify-between">
+                            <div class="flex flex-col">
+                                <p class="text-sm font-medium text-primary truncate">{{ app.job.job_title }}</p>
+                                <p class="text-sm text-gray-500">{{ app.job.recruiter.company_name }}</p>
+                            </div>
+                            <div class="ml-2 flex-shrink-0 flex">
+                                {% if app.status == 'Pending' %}
+                                <span
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                    Pending
+                                </span>
+                                {% elif app.status == 'Selected' %}
+                                <span
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                    Selected
+                                </span>
+                                {% elif app.status == 'Rejected' %}
+                                <span
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                    Rejected
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mt-2 sm:flex sm:justify-between">
+                            <div class="sm:flex">
+                                <p class="flex items-center text-sm text-gray-500">
+                                    <i class="fas fa-map-marker-alt flex-shrink-0 mr-1.5 text-gray-400"></i>
+                                    {{ app.job.location }}
+                                </p>
+                            </div>
+                            <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                                <i class="fas fa-calendar-alt flex-shrink-0 mr-1.5 text-gray-400"></i>
+                                <p>Applied on {{ app.applied_at.strftime('%Y-%m-%d') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <div class="bg-gray-50 border-l-4 border-gray-400 p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-clipboard-list text-gray-400"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-gray-700">
+                        You haven't applied to any jobs yet. Browse the listings above and start your journey!
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

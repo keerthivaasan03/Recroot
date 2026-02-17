@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div class="px-4 py-5 sm:px-6 bg-gray-50 border-b border-gray-200">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
+                Apply for {{ job.job_title }}
+            </h3>
+            <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                {{ job.recruiter.company_name }} • {{ job.location }} • {{ job.job_type }}
+            </p>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+            <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                {{ form.hidden_tag() }}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        {{ form.full_name.label(class="block text-sm font-medium text-gray-700") }}
+                        {{ form.full_name(class="mt-1 focus:ring-primary focus:border-primary block w-full shadow-sm
+                        sm:text-sm border-gray-300 rounded-md p-2 border") }}
+                    </div>
+                    <div>
+                        {{ form.email.label(class="block text-sm font-medium text-gray-700") }}
+                        {{ form.email(class="mt-1 focus:ring-primary focus:border-primary block w-full shadow-sm
+                        sm:text-sm border-gray-300 rounded-md p-2 border") }}
+                    </div>
+                    <div>
+                        {{ form.phone.label(class="block text-sm font-medium text-gray-700") }}
+                        {{ form.phone(class="mt-1 focus:ring-primary focus:border-primary block w-full shadow-sm
+                        sm:text-sm border-gray-300 rounded-md p-2 border") }}
+                    </div>
+                    <div>
+                        {{ form.resume.label(class="block text-sm font-medium text-gray-700") }}
+                        {{ form.resume(class="mt-1 focus:ring-primary focus:border-primary block w-full shadow-sm
+                        sm:text-sm border-gray-300 rounded-md p-2 border bg-white") }}
+                    </div>
+                </div>
+
+                <div>
+                    {{ form.skills.label(class="block text-sm font-medium text-gray-700") }}
+                    {{ form.skills(class="mt-1 focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm
+                    border-gray-300 rounded-md p-2 border", rows=3, placeholder="List your key skills relevant to this
+                    role") }}
+                </div>
+
+                <div>
+                    {{ form.experience.label(class="block text-sm font-medium text-gray-700") }}
+                    {{ form.experience(class="mt-1 focus:ring-primary focus:border-primary block w-full shadow-sm
+                    sm:text-sm border-gray-300 rounded-md p-2 border", rows=4, placeholder="Briefly describe your
+                    relevant experience") }}
+                </div>
+
+                <div>
+                    {{ form.cover_letter.label(class="block text-sm font-medium text-gray-700") }}
+                    {{ form.cover_letter(class="mt-1 focus:ring-primary focus:border-primary block w-full shadow-sm
+                    sm:text-sm border-gray-300 rounded-md p-2 border", rows=5, placeholder="Why are you a good fit for
+                    this role?") }}
+                </div>
+
+                <div class="pt-5 flex justify-end">
+                    <a href="{{ url_for('candidate_dashboard') }}"
+                        class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary mr-3">
+                        Cancel
+                    </a>
+                    {{ form.submit(class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm
+                    text-sm font-medium rounded-md text-white bg-primary hover:bg-yellow-600 focus:outline-none
+                    focus:ring-2 focus:ring-offset-2 focus:ring-primary cursor-pointer") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

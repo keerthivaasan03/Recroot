@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-8">
+        <h2 class="text-3xl font-bold text-gray-900">Recruiter Dashboard</h2>
+        <div class="text-sm text-gray-500">
+            Welcome, {{ current_user.recruiter_profile.name }} ({{ current_user.recruiter_profile.company_name }})
+        </div>
+    </div>
+
+    <!-- Post Job Form -->
+    <div class="bg-white shadow sm:rounded-lg mb-8" x-data="{ open: false }">
+        <div class="px-4 py-5 sm:p-6">
+            <button @click="open = !open" class="w-full flex justify-between items-center text-left focus:outline-none">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Post a New Job</h3>
+                <i class="fas" :class="open ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            </button>
+            <div x-show="open" class="mt-5" style="display: none;">
+                <form method="POST" class="space-y-6">
+                    {{ form.hidden_tag() }}
+                    <div>{{ form.job_title.label }} {{ form.job_title(class="w-full border p-2 rounded") }}</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>{{ form.location.label }} {{ form.location(class="w-full border p-2 rounded") }}</div>
+                        <div>{{ form.job_type.label }} {{ form.job_type(class="w-full border p-2 rounded") }}</div>
+                    </div>
+                    <div>{{ form.short_description.label }} {{ form.short_description(class="w-full border p-2 rounded")
+                        }}</div>
+                    <div>{{ form.job_description.label }} {{ form.job_description(class="w-full border p-2 rounded",
+                        rows=5) }}</div>
+                    <div>{{ form.interview_datetime.label }} {{ form.interview_datetime(class="w-full border p-2
+                        rounded") }}</div>
+                    <div>{{ form.num_candidates.label }} {{ form.num_candidates(class="w-full border p-2 rounded") }}
+                    </div>
+                    <div>
+                        {{ form.submit(class="py-2 px-4 bg-primary text-white rounded hover:bg-yellow-600
+                        cursor-pointer") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="text-xl font-bold text-gray-800 mb-4">Your Posted Jobs</h3>
+    {% if jobs %}
+    <div class="space-y-4">
+        {% for job in jobs %}
+        <div class="bg-white shadow sm:rounded-lg p-6 flex justify-between items-center">
+            <div>
+                <h4 class="text-lg font-bold">{{ job.job_title }}</h4>
+                <p class="text-sm text-gray-500">Posted on: {{ job.created_at.strftime('%Y-%m-%d') }}</p>
+            </div>
+            <div>
+                <a href="{{ url_for('matches', job_id=job.id) }}"
+                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-primary bg-gray-800 hover:bg-gray-700 focus:outline-none">
+                    View Matches
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-gray-500">You haven't posted any jobs yet.</p>
+    {% endif %}
+</div>
+<!-- Alpine.js -->
+<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+{% endblock %}

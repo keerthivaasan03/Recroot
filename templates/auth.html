@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md mt-6"
+    x-data="{ tab: '{{ active_tab|default('login') }}' }">
+    <!-- Tabs -->
+    <div class="flex border-b border-gray-200 mb-6">
+        <button @click="tab = 'login'"
+            :class="{ 'border-b-2 border-primary text-primary': tab === 'login', 'text-gray-500': tab !== 'login' }"
+            class="flex-1 py-4 px-6 text-center font-medium focus:outline-none">
+            Login
+        </button>
+        <button @click="tab = 'candidate_signup'"
+            :class="{ 'border-b-2 border-primary text-primary': tab === 'candidate_signup', 'text-gray-500': tab !== 'candidate_signup' }"
+            class="flex-1 py-4 px-6 text-center font-medium focus:outline-none">
+            Candidate Signup
+        </button>
+        <button @click="tab = 'recruiter_signup'"
+            :class="{ 'border-b-2 border-primary text-primary': tab === 'recruiter_signup', 'text-gray-500': tab !== 'recruiter_signup' }"
+            class="flex-1 py-4 px-6 text-center font-medium focus:outline-none">
+            Recruiter Signup
+        </button>
+    </div>
+
+    <!-- Login -->
+    <div x-show="tab === 'login'" class="max-w-md mx-auto">
+        <h2 class="text-2xl font-bold mb-4 text-center">Login</h2>
+        {% if login_form.errors %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">Please fix the following errors:</strong>
+            <ul>
+                {% for field, errors in login_form.errors.items() %}
+                {% for error in errors %}
+                <li>{{ field }}: {{ error }}</li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <form method="POST">
+            {{ login_form.hidden_tag() }}
+            <div class="space-y-4">
+                <div>
+                    {{ login_form.email.label(class="block text-sm font-medium text-gray-700") }}
+                    {{ login_form.email(class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2") }}
+                </div>
+                <div>
+                    {{ login_form.password.label(class="block text-sm font-medium text-gray-700") }}
+                    {{ login_form.password(class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2") }}
+                </div>
+                <div>
+                    {{ login_form.login_as.label(class="block text-sm font-medium text-gray-700") }}
+                    {{ login_form.login_as(class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2") }}
+                </div>
+                <div>
+                    {{ login_form.submit(class="w-full flex justify-center py-2 px-4 border border-transparent
+                    rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-yellow-600 cursor-pointer")
+                    }}
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Candidate Signup -->
+    <div x-show="tab === 'candidate_signup'">
+        <h2 class="text-2xl font-bold mb-4 text-center">Candidate Registration</h2>
+        {% if candidate_form.errors %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">Please fix the following errors:</strong>
+            <ul>
+                {% for field, errors in candidate_form.errors.items() %}
+                {% for error in errors %}
+                <li>{{ field }}: {{ error }}</li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <form method="POST" enctype="multipart/form-data">
+            {{ candidate_form.hidden_tag() }}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>{{ candidate_form.name.label }} {{ candidate_form.name(class="w-full border p-2 rounded") }}</div>
+                <div>{{ candidate_form.email.label }} {{ candidate_form.email(class="w-full border p-2 rounded") }}
+                </div>
+                <div>{{ candidate_form.password.label }} {{ candidate_form.password(class="w-full border p-2 rounded")
+                    }}
+                </div>
+                <div>{{ candidate_form.confirm_password.label }} {{ candidate_form.confirm_password(class="w-full border
+                    p-2 rounded") }}
+                </div>
+                <div>{{ candidate_form.phone.label }} {{ candidate_form.phone(class="w-full border p-2 rounded") }}
+                </div>
+                <div>{{ candidate_form.dob.label }} {{ candidate_form.dob(class="w-full border p-2 rounded") }}</div>
+                <div>{{ candidate_form.gender.label }} {{ candidate_form.gender(class="w-full border p-2 rounded") }}
+                </div>
+                <div class="md:col-span-2">
+                    {{ candidate_form.submit(class="w-full py-2 px-4 bg-primary text-white rounded hover:bg-yellow-600
+                    cursor-pointer") }}
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Recruiter Signup -->
+    <div x-show="tab === 'recruiter_signup'">
+        <h2 class="text-2xl font-bold mb-4 text-center">Recruiter Registration</h2>
+        {% if recruiter_form.errors %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong class="font-bold">Please fix the following errors:</strong>
+            <ul>
+                {% for field, errors in recruiter_form.errors.items() %}
+                {% for error in errors %}
+                <li>{{ field }}: {{ error }}</li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <form method="POST">
+            {{ recruiter_form.hidden_tag() }}
+            <div class="space-y-4 max-w-md mx-auto">
+                <div>{{ recruiter_form.name.label }} {{ recruiter_form.name(class="w-full border p-2 rounded") }}</div>
+                <div>{{ recruiter_form.company.label }} {{ recruiter_form.company(class="w-full border p-2 rounded") }}
+                </div>
+                <div>{{ recruiter_form.email.label }} {{ recruiter_form.email(class="w-full border p-2 rounded") }}
+                </div>
+                <div>{{ recruiter_form.password.label }} {{ recruiter_form.password(class="w-full border p-2 rounded")
+                    }}
+                </div>
+                <div>{{ recruiter_form.confirm_password.label }} {{ recruiter_form.confirm_password(class="w-full border
+                    p-2 rounded") }}
+                </div>
+                <div>{{ recruiter_form.linkedin.label }} {{ recruiter_form.linkedin(class="w-full border p-2 rounded")
+                    }}</div>
+                <div>
+                    {{ recruiter_form.submit(class="w-full py-2 px-4 bg-primary text-white rounded hover:bg-yellow-600
+                    cursor-pointer") }}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Alpine.js for Tabs -->
+<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+{% endblock %}
